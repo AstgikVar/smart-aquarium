@@ -1,0 +1,36 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2907
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica-Bold;\f1\fswiss\fcharset0 Helvetica;\f2\fswiss\fcharset0 Helvetica-Oblique;
+}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww13680\viewh10260\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\b\fs24 \cf0 Smart Aquarium Monitor & Feeder
+\f1\b0 \
+\
+ 
+\f2\i What this project is about
+\f1\i0 \
+This is a desktop Smart Aquarium prototype for Tier 2, built with an ELEGOO UNO R3 kit and a waterproof DS18B20 temperature sensor. The idea is to keep track of water temperature (tested safely with a small water container), check room light levels around the tank, control the aquarium light, and trigger a servo feeder lid\'97either with the IR remote or from a Node-RED dashboard.\
+\
+
+\f2\i Parts and wiring
+\f1\i0 \
+- **DS18B20 water temperature sensor** (with 4.7k\uc0\u937  resistor between Data and 5V): Data -> Pin 2, VCC -> 5V, GND -> GND\
+- **Light sensor (LDR)** (with 10k\uc0\u937  resistor to GND): A0 (raw 0\'961023 value, converted to 0\'96100%)\
+- **IR receiver & remote**: Signal -> Pin 11, VCC -> 5V, GND -> GND\
+- **Servo motor (feeder lid)**: Signal -> Pin 9, VCC -> 5V, GND -> GND\
+- **LEDs**: Tank light LED -> Pin 6 (with resistor), temperature alert LED -> Pin 7 (with resistor)\
+\
+
+\f2\i Serial & Node-RED
+\f1\i0 \
+- The Arduino sends sensor and status values over Serial (`TEMP`, `LIGHT_RAW`, `LIGHT_PCT`, `THRESHOLD`, `LIGHT_ON`, `FEEDS`, `ALERT`).\
+- Node-RED reads those values, shows live data, stats, threshold control, and a reset button across 2+ dashboard pages, and sends commands back to Arduino (`FEED`, `LIGHT:ON`, `LIGHT:OFF`, `TEMP_MAX:...`, `RESET`).\
+\
+
+\f2\i Plan & notes
+\f1\i0 \
+Setting up the repo and `README.md` first, then wiring the parts, writing the Arduino code, building the Node-RED flow, and testing everything before the December 13 deadline and December 14 defense.\
+}
