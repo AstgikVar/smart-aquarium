@@ -1,0 +1,391 @@
+[
+    {
+        "id": "80de8be5c264f182",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "6a437b9326e581c2",
+        "type": "serial in",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "serial": "1a2016aabee7a7de",
+        "x": 250,
+        "y": 260,
+        "wires": [
+            [
+                "a262fc150c1dc6f0"
+            ]
+        ]
+    },
+    {
+        "id": "a262fc150c1dc6f0",
+        "type": "function",
+        "z": "80de8be5c264f182",
+        "name": "Parse Sensor Data",
+        "func": "const text = String(msg.payload || \"\").trim();\n\nif (!text.includes(\"Temp:\")) {\n    return null;\n}\n\nconst tempMatch = text.match(/Temp:\\s*([-\\d.]+)/);\nconst lightMatch = text.match(/Light\\s*\\(LDR\\):\\s*(\\d+)/);\n\nif (!tempMatch || !lightMatch) {\n    return null;\n}\n\nconst temp = parseFloat(tempMatch[1]);\nconst light = parseInt(lightMatch[1], 10);\n\nmsg.payload = {\n    temp: temp,\n    light: light,\n    time: new Date().toLocaleTimeString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 260,
+        "wires": [
+            [
+                "e79310e84f19b106",
+                "05cf834a21f17496",
+                "54d6e23643171c2d"
+            ]
+        ]
+    },
+    {
+        "id": "e79310e84f19b106",
+        "type": "function",
+        "z": "80de8be5c264f182",
+        "name": "Get Temp",
+        "func": "msg.payload = msg.payload.temp;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 320,
+        "wires": [
+            [
+                "2142480d7f905e8c",
+                "f24684e7f1fe6eaf"
+            ]
+        ]
+    },
+    {
+        "id": "05cf834a21f17496",
+        "type": "function",
+        "z": "80de8be5c264f182",
+        "name": "Get Light",
+        "func": "msg.payload = msg.payload.light\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 380,
+        "wires": [
+            [
+                "93c9f9af3e60e556",
+                "7c0ebf1a87395a3d"
+            ]
+        ]
+    },
+    {
+        "id": "2142480d7f905e8c",
+        "type": "ui_gauge",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Temperature",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "60",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 950,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "93c9f9af3e60e556",
+        "type": "ui_gauge",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Light (LDR)",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "1023",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 950,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "54d6e23643171c2d",
+        "type": "debug",
+        "z": "80de8be5c264f182",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "5a9b3a56e88dc89c",
+        "type": "ui_button",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Feed",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "F",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1130,
+        "y": 260,
+        "wires": [
+            [
+                "2311265b1149d757"
+            ]
+        ]
+    },
+    {
+        "id": "c6f17ba6dc6a8396",
+        "type": "ui_button",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Yellow LED",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "Y",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1110,
+        "y": 340,
+        "wires": [
+            [
+                "2311265b1149d757"
+            ]
+        ]
+    },
+    {
+        "id": "c2f6ab658eb65e71",
+        "type": "ui_button",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Red LED",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "R",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1120,
+        "y": 420,
+        "wires": [
+            [
+                "2311265b1149d757"
+            ]
+        ]
+    },
+    {
+        "id": "2311265b1149d757",
+        "type": "serial out",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "serial": "1a2016aabee7a7de",
+        "x": 1330,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "f24684e7f1fe6eaf",
+        "type": "ui_chart",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "label": "Temperature History",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1000,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7c0ebf1a87395a3d",
+        "type": "ui_chart",
+        "z": "80de8be5c264f182",
+        "name": "",
+        "group": "6886fc17434440a3",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "label": "Light Level (LDR)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 970,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1a2016aabee7a7de",
+        "type": "serial-port",
+        "name": "",
+        "serialport": "/dev/tty.usbmodem1101",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "6886fc17434440a3",
+        "type": "ui_group",
+        "name": "Monitoring",
+        "tab": "fab9590681492eef",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "fab9590681492eef",
+        "type": "ui_tab",
+        "name": "Smart Aquarium",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "f995e5093b947e3b",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.0.3",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
