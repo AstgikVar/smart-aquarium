@@ -1,0 +1,4 @@
+Օգտագործված Node-RED հանգույցներ (Smart Aquarium):
+- serial in / serial out (միկրոկոնտրոլերի հետ Serial կապ)
+- function / json / switch / trigger
+- ui_gauge / ui_chart / ui_text / ui_button / ui_toast (Node-RED Dashboard)
