@@ -3,30 +3,27 @@
 #include <Servo.h>
 #include <IRremote.h>
 
-// Սենսորների, մուտքերի և կատարող սարքերի pin-եր
-#define TEMP_PIN 2      // Ջրի ջերմաստիճանի սենսոր (OneWire / DallasTemperature)
-#define LDR_PIN A0      // Լուսավորության սենսոր / ֆոտոռեզիստոր (անալոգային մուտք)
-#define POT_PIN A1      // Պոտենցիոմետր՝ լուսավորության կարգավորման % (0..1023)
-#define BTN_PIN 4       // Ձեռքով կերակրման կոճակ (միացված է GND-ին, օգտագործվում է INPUT_PULLUP)
-#define IR_PIN 3        // Ինֆրակարմիր (IR) ընդունիչ
+#define TEMP_PIN 2
+#define LDR_PIN A0
+#define POT_PIN A1
+#define BTN_PIN 4
+#define IR_PIN 3
 
-#define SERVO_PIN 10    // Կերակրիչի սերվո շարժիչ
-#define WARN_LED 6      // Ահազանգի LED (Pin 6՝ վառ է մնում, մինչև կարգավորվի)
-#define LIGHT_LED 7     // Լուսավորության LED (Pin 7, միանում է նաև feed-ի ժամանակ)
+#define SERVO_PIN 10
+#define WARN_LED 6
+#define LIGHT_LED 7
 
 OneWire oneWire(TEMP_PIN);
 DallasTemperature tempSensor(&oneWire);
 Servo lidServo;
 
-// Կարգավորումների և վիճակի փոփոխականներ
 float maxTemp = 27.5;
 bool lightState = false;
-bool warnLatched = false; // Պահում է WARN_LED-ի վառ մնալու վիճակը, մինչև կարգավորվի
-int overallFeed = 0;    // Ընդհանուր կերակրումներ (Button + Remote + Node-RED)
-int buttonFeed = 0;     // Միայն կոճակով կերակրումներ
-int remoteFeed = 0;     // Միայն IR պուլտով կերակրումներ
+bool warnLatched = false; // Keeps warning LED on until both temp and light recover
+int overallFeed = 0;
+int buttonFeed = 0;
+int remoteFeed = 0;
 
-// Կոճակի debounce-ի և Serial-ով ուղարկման ժամանակաչափի փոփոխականներ
 int lastBtnState = HIGH;
 unsigned long lastBtnTime = 0;
 const unsigned long btnDebounceMs = 250;
@@ -37,7 +34,7 @@ void setup() {
 
   pinMode(WARN_LED, OUTPUT);
   pinMode(LIGHT_LED, OUTPUT);
-  pinMode(BTN_PIN, INPUT_PULLUP);
+  pinMode(BTN_PIN, INPUT_PULLUP); // Active-LOW button wired to GND
 
   digitalWrite(WARN_LED, LOW);
   digitalWrite(LIGHT_LED, LOW);
@@ -50,15 +47,13 @@ void setup() {
   IrReceiver.begin(IR_PIN, ENABLE_LED_FEEDBACK);
 }
 
-// Կարդում է ջրի ջերմաստիճանը °C-ով; սենսորի անջատված լինելու դեպքում վերադարձնում է -127.0
 float getWaterTemp() {
   tempSensor.requestTemperatures();
   float c = tempSensor.getTempCByIndex(0);
-  if (c == DEVICE_DISCONNECTED_C) return -127.0;
+  if (c == DEVICE_DISCONNECTED_C) return -127.0; // Fallback value when sensor is disconnected
   return c;
 }
 
-// Վերածում է անալոգային արժեքը (0..1023) տոկոսի (0..100)՝ սահմանափակելով միջակայքը
 int mapToPercent(int raw) {
   int p = map(raw, 0, 1023, 0, 100);
   if (p < 0) p = 0;
@@ -66,7 +61,6 @@ int mapToPercent(int raw) {
   return p;
 }
 
-// Թարմացնում է WARN_LED-ի ֆիքսված վիճակը՝ վառ է մնում, մինչև ջերմաստիճանը և լույսը կարգավորվեն
 void updateWarnLed(float temp, int pctLight, int pctPot) {
   bool overHeat = (temp > -100.0 && temp >= maxTemp);
   bool lowLight = (pctLight < pctPot);
@@ -74,16 +68,14 @@ void updateWarnLed(float temp, int pctLight, int pctPot) {
   if (overHeat || lowLight) {
     warnLatched = true;
   } else {
-    // Հանգցնում ենք միայն երբ խնդիրը վերացած է (ջերմաստիճանը նորմալ է և LIGHT_PCT >= POT_PCT)
     warnLatched = false;
   }
 
   digitalWrite(WARN_LED, warnLatched ? HIGH : LOW);
 }
 
-// Պտտում է կերակրիչի կափարիչը, միացնում Pin 7-ը (LIGHT_LED) կերակրման ընթացքում և ավելացնում հաշվիչը
 void feedFish() {
-  bool prevLight = lightState;
+  bool prevLight = lightState; // Restore previous light state after feeding
 
   digitalWrite(LIGHT_LED, HIGH);
   lightState = true;
@@ -93,14 +85,12 @@ void feedFish() {
   lidServo.write(0);
   delay(400);
 
-  // Վերականգնում ենք լույսի նախորդ վիճակը (եթե ուզես մնա միացված, ջնջիր ստորև 2 տողը)
   lightState = prevLight;
   digitalWrite(LIGHT_LED, lightState ? HIGH : LOW);
 
   overallFeed++;
 }
 
-// Ստուգում է ֆիզիկական կոճակի սեղմումը (INPUT_PULLUP-ի պատճառով սեղմված վիճակը LOW է)
 void checkButton() {
   int reading = digitalRead(BTN_PIN);
   unsigned long now = millis();
@@ -114,17 +104,15 @@ void checkButton() {
   lastBtnState = reading;
 }
 
-// Ստուգում է IR հեռակառավարման ազդանշանները
 void checkIr() {
   if (!IrReceiver.decode()) return;
-  if (IrReceiver.decodedIRData.command != 0) {
+  if (IrReceiver.decodedIRData.command != 0) { // Ignore zero/noise frames
     remoteFeed++;
     feedFish();
   }
   IrReceiver.resume();
 }
 
-// Մշակում է Node-RED-ից Serial-ով ստացվող հրամանները
 void checkSerial() {
   if (!Serial.available()) return;
 
@@ -141,7 +129,7 @@ void checkSerial() {
     lightState = false;
     digitalWrite(LIGHT_LED, LOW);
   } else if (msg.startsWith("TEMP_MAX:")) {
-    float val = msg.substring(9).toFloat();
+    float val = msg.substring(9).toFloat(); // Parse threshold after "TEMP_MAX:"
     if (val >= 10.0 && val <= 45.0) {
       maxTemp = val;
     }
@@ -162,8 +150,7 @@ void loop() {
   checkIr();
   checkSerial();
 
-  // Յուրաքանչյուր 2 վայրկյանը մեկ թարմացնում ենք վիճակները և ուղարկում տողը
-  if (millis() - prevSend >= 2000) {
+  if (millis() - prevSend >= 2000) { // Send telemetry frame every 2 seconds
     prevSend = millis();
 
     float temp = getWaterTemp();
@@ -171,7 +158,7 @@ void loop() {
     int pctLight = mapToPercent(rawLight);
 
     int rawPot = analogRead(POT_PIN);
-    int pctPot = mapToPercent(rawPot); // Լուսավորության կարգավորման % (0..100)
+    int pctPot = mapToPercent(rawPot);
 
     updateWarnLed(temp, pctLight, pctPot);
 
